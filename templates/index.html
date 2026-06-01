@@ -5,37 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SummariKu — Automatic Text Summarization Bahasa Indonesia</title>
     
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <!-- Custom Dark Mode CSS -->
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body>
     <!-- ==================== NAVBAR ==================== -->
     <nav class="navbar">
         <div class="container">
+            <!-- Brand -->
             <a href="/" class="navbar-brand">
                 <div class="brand-logo">SK</div>
                 <span class="brand-text">SummariKu</span>
                 <span class="brand-badge">TextRank</span>
             </a>
 
+            <!-- Menu Tengah -->
             <ul class="navbar-menu">
                 <li><a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a></li>
                 <li><a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a></li>
+                <li><a href="/evaluation" {% if request.path == '/evaluation' %}class="active"{% endif %}>Evaluasi ROUGE</a></li>
                 <li><a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a></li>
             </ul>
 
+            <!-- CTA -->
             <a href="#main-content" class="navbar-cta">Mulai Meringkas</a>
 
+            <!-- Hamburger -->
             <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
 
+        <!-- Mobile Menu -->
         <div class="mobile-menu" id="mobileMenu">
             <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a>
             <a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a>
+            <a href="/evaluation" {% if request.path == '/evaluation' %}class="active"{% endif %}>Evaluasi ROUGE</a>
             <a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a>
             <a href="#main-content">Mulai Meringkas</a>
         </div>
@@ -46,22 +57,26 @@
         <div class="hero-glow-1"></div>
         <div class="hero-glow-2"></div>
         <div class="container">
+            <!-- Status Badge -->
             <div class="status-badge">
                 <span class="status-dot"></span>
                 <span class="status-text">SISTEM AKTIF · BAHASA INDONESIA</span>
             </div>
 
+            <!-- Title -->
             <h1 class="hero-title">
                 Sistem Peringkasan Teks Otomatis<br>
                 <span class="highlight">Summarization</span> Bahasa Indonesia
             </h1>
 
+            <!-- Description -->
             <p class="hero-desc">
                 Meringkas dokumen teks bahasa Indonesia secara otomatis menggunakan algoritma 
                 TextRank berbasis graph dengan TF-IDF dan cosine similarity. Dukung input langsung 
                 maupun upload file PDF dan DOCX.
             </p>
 
+            <!-- Feature Chips -->
             <div class="hero-chips">
                 <div class="chip">
                     <span class="chip-dot indigo"></span>
@@ -132,6 +147,7 @@
 
                     <!-- Tab: Upload File -->
                     <div class="tab-content-pane" id="tab-upload">
+                        <!-- Drop Zone -->
                         <div class="drop-zone" id="dropZone">
                             <div class="drop-zone-icon">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -148,6 +164,7 @@
                             <input type="file" id="fileInput" class="d-none" accept=".pdf,.docx" onchange="handleFileSelect(event)">
                         </div>
 
+                        <!-- File Info Card (hidden by default) -->
                         <div class="file-info-card" id="fileInfoCard">
                             <div class="file-info-icon">
                                 <i class="fas fa-file-alt" style="font-size: 14px;"></i>
@@ -164,6 +181,7 @@
 
                     <!-- Settings Card -->
                     <div class="settings-card" style="margin-top: 12px;">
+                        <!-- Mode Pills -->
                         <div class="mode-pills" id="modePills">
                             <button class="mode-pill active" data-mode="ratio" onclick="switchMode('ratio')">
                                 Persentase
@@ -173,21 +191,39 @@
                             </button>
                         </div>
 
+                        <!-- Ratio Slider -->
                         <div class="slider-group" id="ratioGroup">
                             <div class="slider-label">
                                 <span class="slider-label-text">Rasio Ringkasan</span>
                                 <span class="slider-value" id="ratioValueBadge">30%</span>
                             </div>
-                            <input type="range" class="ratio-slider" id="ratioSlider" min="10" max="50" value="30" step="5" oninput="updateRatioValue()">
+                            <input 
+                                type="range" 
+                                class="ratio-slider" 
+                                id="ratioSlider" 
+                                min="10" 
+                                max="50" 
+                                value="30" 
+                                step="5"
+                                oninput="updateRatioValue()"
+                            >
                             <div class="slider-scale">
                                 <span>10%</span>
                                 <span>50%</span>
                             </div>
                         </div>
 
+                        <!-- Sentence Count (hidden by default) -->
                         <div class="sentence-count-group" id="sentenceCountGroup">
                             <label class="sentence-count-label" for="sentenceCount">Jumlah Kalimat (1–15)</label>
-                            <input type="number" class="sentence-count-input" id="sentenceCount" min="1" max="15" value="5">
+                            <input 
+                                type="number" 
+                                class="sentence-count-input" 
+                                id="sentenceCount" 
+                                min="1" 
+                                max="15" 
+                                value="5"
+                            >
                         </div>
                     </div>
 
@@ -215,6 +251,7 @@
                     </div>
                 </div>
                 <div class="panel-body">
+                    <!-- Pipeline Steps -->
                     <div class="pipeline-steps" id="pipelineSteps">
                         <div class="pipeline-step" data-step="0">
                             <div class="pipeline-dot idle">1</div>
@@ -238,6 +275,7 @@
                         </div>
                     </div>
 
+                    <!-- Status Bar -->
                     <div class="status-bar">
                         <span class="status-bar-dot"></span>
                         <span class="status-bar-text" id="statusBarText">Menunggu input teks...</span>
@@ -276,22 +314,31 @@
                         <span class="result-badge" id="resultBadge" style="display: none;">0 KALIMAT</span>
                     </div>
                     <div class="result-actions">
-                        <button class="action-btn" onclick="copySummary()" title="Salin ringkasan">
+                        <button class="action-btn" onclick="copySummary()" title="Salin ringkasan ke clipboard">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                                 <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
                             </svg>
                             Salin
                         </button>
-                        <button class="action-btn" onclick="downloadSummary()" title="Unduh ringkasan">
+                        <button class="action-btn" onclick="downloadSummary()" title="Unduh ringkasan sebagai file .txt">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                             </svg>
                             Unduh
                         </button>
+                        <!-- Tombol Evaluasi ROUGE -->
+                        <a href="/evaluation" class="action-btn" style="text-decoration: none;" title="Evaluasi ringkasan ini dengan ROUGE score">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                            </svg>
+                            Evaluasi
+                        </a>
                     </div>
                 </div>
                 <div class="result-body" id="resultBody">
+                    <!-- Placeholder -->
                     <div class="result-placeholder" id="resultPlaceholder">
                         <div class="placeholder-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5">
@@ -301,6 +348,7 @@
                         </div>
                         <span class="placeholder-text">Hasil ringkasan akan muncul di sini</span>
                     </div>
+                    <!-- Summary content -->
                     <div id="summaryContent" style="display: none;"></div>
                 </div>
                 <div class="result-footer" id="resultFooter" style="display: none;">
@@ -321,6 +369,7 @@
                 </div>
                 <div class="panel-body">
                     <div class="pagerank-list" id="pagerankList">
+                        <!-- Placeholder -->
                         <div style="text-align: center; padding: 20px; color: var(--text-faint); font-size: 11px;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4" style="margin-bottom: 6px;">
                                 <rect x="3" y="12" width="3" height="9" rx="1"/>
@@ -338,7 +387,7 @@
     <!-- ==================== FOOTER ==================== -->
     <footer class="footer">
         <div class="footer-left">
-            <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+            © 2025 <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
         </div>
         <div class="footer-right">
             <a href="/guide" class="footer-link">Tentang</a>
@@ -347,10 +396,15 @@
         </div>
     </footer>
 
+    <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
+    <!-- ==================== SCRIPTS ==================== -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Custom JS -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

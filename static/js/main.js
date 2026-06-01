@@ -1,7 +1,7 @@
 /**
  * Main JavaScript untuk SumariKu Dark Mode
  * Menangani interaksi UI, komunikasi dengan backend,
- * dan integrasi fitur Riwayat & Panduan.
+ * dan integrasi fitur Riwayat, Panduan, dan Evaluasi ROUGE.
  * 
  * Fitur:
  * - Input teks manual & upload file (PDF/DOCX)
@@ -10,6 +10,7 @@
  * - Statistik & PageRank scores (semua kalimat)
  * - Copy, download, toast notifications
  * - Simpan riwayat ke session (via backend)
+ * - Simpan ringkasan terakhir ke localStorage (untuk evaluasi)
  * - Mobile responsive menu
  * 
  * @version 1.0.0
@@ -65,7 +66,8 @@ function logPageInfo() {
     const path = window.location.pathname;
     const pageName = path === '/' ? 'Beranda' : 
                      path === '/history' ? 'Riwayat' : 
-                     path === '/guide' ? 'Panduan' : 'Lainnya';
+                     path === '/guide' ? 'Panduan' : 
+                     path === '/evaluation' ? 'Evaluasi ROUGE' : 'Lainnya';
     console.log(`📄 Halaman: ${pageName} (${path})`);
 }
 
@@ -791,6 +793,9 @@ function displayResult(data, originalText) {
     currentSummary = data.summary;
     currentResult = data;
     
+    // === SIMPAN RINGKASAN KE LOCALSTORAGE UNTUK FITUR EVALUASI ===
+    saveLastSummary(data.summary);
+    
     // === Update stat cards dengan animasi countUp ===
     animateCountUp('statOriginal', data.original_word_count);
     animateCountUp('statSummary', data.summary_word_count);
@@ -1136,6 +1141,46 @@ function downloadSummary() {
     }
 }
 
+// ==================== LAST SUMMARY STORAGE (UNTUK EVALUASI) ====================
+
+/**
+ * Simpan ringkasan terakhir ke localStorage
+ * Dipanggil setelah ringkasan berhasil dibuat
+ * Digunakan oleh halaman Evaluasi ROUGE untuk mengambil ringkasan sistem
+ * 
+ * @param {string} summaryText - Teks ringkasan yang akan disimpan
+ */
+function saveLastSummary(summaryText) {
+    if (summaryText) {
+        try {
+            localStorage.setItem('lastSummary', summaryText);
+            console.log('💾 Ringkasan disimpan ke localStorage (untuk evaluasi ROUGE)');
+        } catch (e) {
+            console.warn('⚠️ Gagal menyimpan ke localStorage:', e.message);
+            // localStorage mungkin penuh atau tidak tersedia
+        }
+    }
+}
+
+/**
+ * Ambil ringkasan terakhir dari localStorage
+ * Digunakan oleh halaman Evaluasi ROUGE
+ * 
+ * @returns {string|null} Ringkasan terakhir atau null jika tidak ada
+ */
+function loadLastSummary() {
+    try {
+        const summary = localStorage.getItem('lastSummary');
+        if (summary) {
+            console.log('📂 Ringkasan dimuat dari localStorage');
+            return summary;
+        }
+    } catch (e) {
+        console.warn('⚠️ Gagal membaca localStorage:', e.message);
+    }
+    return null;
+}
+
 // ==================== TOAST NOTIFICATIONS ====================
 
 /**
@@ -1353,7 +1398,8 @@ if (typeof window !== 'undefined') {
             currentSummary,
             currentResult,
             currentFile,
-            currentSumber
+            currentSumber,
+            lastSummary: loadLastSummary()
         }),
         resetAll: () => {
             currentSummary = '';
@@ -1362,6 +1408,10 @@ if (typeof window !== 'undefined') {
             currentSumber = 'Teks Manual';
             clearText();
             resetPipeline();
+        },
+        clearStorage: () => {
+            localStorage.removeItem('lastSummary');
+            console.log('🧹 localStorage dibersihkan');
         },
         version: '1.0.0'
     };
@@ -1385,3 +1435,4 @@ console.log(`
 
 console.log('%c💡 Tips: Gunakan Ctrl+Enter untuk langsung meringkas teks.', 'color: #2dd4bf; font-style: italic;');
 console.log('%c📋 Ketik SumariKu.getState() untuk melihat state saat ini.', 'color: #4ade80; font-style: italic;');
+console.log('%c🧪 Ringkasan otomatis tersimpan untuk evaluasi ROUGE di /evaluation', 'color: #fbbf24; font-style: italic;');

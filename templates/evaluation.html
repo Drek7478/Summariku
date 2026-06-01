@@ -3,174 +3,1303 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evaluasi ROUGE - TextSum</title>
+    <title>Evaluasi ROUGE — SummariKu</title>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    <style>
+        /* ============================================ */
+        /* EVALUATION PAGE STYLES                        */
+        /* ============================================ */
+        
+        .eval-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        
+        .eval-hero {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--bg-elevated);
+            padding: 24px 20px 20px;
+            text-align: center;
+        }
+        
+        .eval-hero-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .eval-hero-title .highlight { color: var(--indigo-text); }
+        
+        .eval-hero-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        
+        /* Tab Switcher */
+        .eval-tab-switcher {
+            display: flex;
+            background: var(--bg-root);
+            border-radius: var(--r-md);
+            padding: 3px;
+            gap: 3px;
+            margin-bottom: 16px;
+            max-width: 280px;
+        }
+        
+        .eval-tab-switcher .tab-item {
+            flex: 1;
+            padding: 7px 12px;
+            border-radius: var(--r-sm);
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: center;
+        }
+        
+        .eval-tab-switcher .tab-item.active {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--bg-border);
+        }
+        
+        /* Input Grid */
+        .eval-input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .eval-textarea {
+            width: 100%;
+            min-height: 180px;
+            resize: vertical;
+            background: var(--bg-root);
+            border: 1px solid var(--bg-border);
+            border-radius: var(--r-md);
+            padding: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .eval-textarea::placeholder { color: var(--text-muted); }
+        
+        .eval-textarea:focus {
+            border-color: var(--indigo);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+        
+        .eval-textarea-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .eval-label-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+        }
+        
+        .eval-label-icon.gold { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .eval-label-icon.system { background: var(--indigo-dim); color: var(--indigo-text); }
+        
+        .eval-btn-sm {
+            font-size: 10px;
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--bg-border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            margin-top: 6px;
+        }
+        
+        .eval-btn-sm:hover { background: var(--bg-border); color: var(--text-primary); }
+        
+        .eval-submit-btn {
+            display: block;
+            margin: 0 auto 20px;
+            padding: 11px 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .eval-submit-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+        .eval-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; filter: none; }
+        
+        /* Auto Mode Panel */
+        .auto-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--bg-elevated);
+            border-radius: var(--r-lg);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .auto-panel-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--indigo-dim);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: var(--indigo-text);
+            font-size: 20px;
+        }
+        
+        .auto-panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .auto-panel-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        
+        .auto-data-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        
+        .auto-data-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .auto-data-badge.original {
+            background: var(--indigo-dim);
+            color: var(--indigo-text);
+        }
+        
+        .auto-data-badge.summary {
+            background: var(--teal-dim);
+            color: var(--teal-text);
+        }
+        
+        .auto-data-badge strong { font-weight: 700; }
+        
+        .auto-no-data {
+            display: inline-block;
+            background: rgba(245,158,11,0.1);
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: var(--r-md);
+            padding: 10px 16px;
+            margin-bottom: 16px;
+        }
+        
+        .auto-no-data i { color: #fbbf24; font-size: 14px; }
+        .auto-no-data span { font-size: 11px; color: #fbbf24; margin-left: 6px; }
+        
+        /* Rouge Cards */
+        .rouge-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .rouge-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--bg-elevated);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+        }
+        
+        .rouge-card-accent { height: 3px; }
+        .rouge-card-accent.green { background: linear-gradient(90deg, #22c55e, #16a34a); }
+        .rouge-card-accent.amber { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .rouge-card-accent.blue { background: linear-gradient(90deg, #6366f1, #3b82f6); }
+        .rouge-card-accent.purple { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
+        
+        .rouge-card-body { padding: 14px; }
+        
+        .rouge-card-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .rouge-card-badge {
+            font-size: 8px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        
+        .rouge-card-badge.baik { background: var(--green-dim); color: var(--green-text); }
+        .rouge-card-badge.cukup { background: rgba(245,158,11,0.12); color: #fbbf24; }
+        .rouge-card-badge.kurang { background: rgba(239,68,68,0.12); color: #f87171; }
+        
+        .rouge-bar-group { margin-bottom: 8px; }
+        
+        .rouge-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+        
+        .rouge-bar-label span:last-child { font-weight: 600; color: var(--text-primary); }
+        
+        .rouge-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .rouge-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s ease-out;
+            width: 0%;
+        }
+        
+        .rouge-bar-fill.precision { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+        .rouge-bar-fill.recall { background: linear-gradient(90deg, #14b8a6, #06b6d4); }
+        .rouge-bar-fill.f1 { background: linear-gradient(90deg, #22c55e, #16a34a); }
+        
+        /* Rekap Table */
+        .rekap-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+        
+        .rekap-table th, .rekap-table td {
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 11px;
+            border-bottom: 1px solid var(--bg-elevated);
+        }
+        
+        .rekap-table th {
+            background: var(--bg-root);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .rekap-table td { color: var(--text-secondary); }
+        .rekap-table .metric-name { font-weight: 600; color: var(--text-primary); }
+        .rekap-table .f1-highlight { color: var(--indigo-text); font-weight: 700; }
+        
+        /* Overall Box */
+        .overall-box {
+            background: var(--bg-surface);
+            border-radius: var(--r-lg);
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .overall-box.baik { border: 1px solid var(--bg-elevated); border-left: 3px solid #22c55e; }
+        .overall-box.cukup { border: 1px solid var(--bg-elevated); border-left: 3px solid #f59e0b; }
+        .overall-box.kurang { border: 1px solid var(--bg-elevated); border-left: 3px solid #ef4444; }
+        
+        .overall-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--r-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+        
+        .overall-icon.baik { background: var(--green-dim); }
+        .overall-icon.cukup { background: rgba(245,158,11,0.12); }
+        .overall-icon.kurang { background: rgba(239,68,68,0.12); }
+        
+        .overall-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+        .overall-text strong { color: var(--text-primary); }
+        
+        /* Source Type Badge */
+        .source-type-badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .source-type-badge.manual { background: rgba(245,158,11,0.12); color: #fbbf24; }
+        .source-type-badge.auto { background: var(--indigo-dim); color: var(--indigo-text); }
+        
+        /* Action Buttons */
+        .eval-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        
+        /* Accordion */
+        .accordion { margin-top: 8px; }
+        
+        .accordion-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--bg-elevated);
+            border-radius: var(--r-md);
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            padding: 12px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: background 0.2s;
+            user-select: none;
+        }
+        
+        .accordion-header:hover { background: var(--bg-elevated); }
+        
+        .accordion-header i { transition: transform 0.3s; font-size: 10px; color: var(--text-muted); }
+        .accordion-header.active i { transform: rotate(180deg); }
+        
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            padding: 0 14px;
+        }
+        
+        .accordion-body.open { max-height: 600px; padding: 12px 14px; }
+        
+        .accordion-body p { font-size: 11px; color: var(--text-secondary); line-height: 1.7; margin: 0; }
+        
+        .accordion-body ul { font-size: 11px; color: var(--text-secondary); line-height: 1.7; padding-left: 16px; margin: 4px 0 0 0; }
+        .accordion-body ul li { margin-bottom: 4px; }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .rouge-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .eval-input-grid { grid-template-columns: 1fr; }
+            .rouge-cards { grid-template-columns: 1fr; }
+            .eval-tab-switcher { max-width: 100%; }
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar">
         <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-file-alt me-2"></i>
-                <strong>TextSum</strong>
+            <a href="/" class="navbar-brand">
+                <div class="brand-logo">SK</div>
+                <span class="brand-text">SummariKu</span>
+                <span class="brand-badge">TextRank v1.0</span>
             </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">
-                            <i class="fas fa-home me-1"></i> Beranda
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/evaluation">
-                            <i class="fas fa-chart-bar me-1"></i> Evaluasi
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container mt-4">
-        <h2 class="mb-4">
-            <i class="fas fa-chart-bar text-primary me-2"></i>
-            Evaluasi Ringkasan (ROUGE Score)
-        </h2>
+            <ul class="navbar-menu">
+                <li><a href="/">Beranda</a></li>
+                <li><a href="/history">Riwayat</a></li>
+                <li><a href="/evaluation" class="active">Evaluasi ROUGE</a></li>
+                <li><a href="/guide">Panduan</a></li>
+            </ul>
 
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Ringkasan Referensi (Gold Summary)</h5>
-                    </div>
-                    <div class="card-body">
-                        <textarea id="referenceText" class="form-control" rows="10" 
-                            placeholder="Masukkan ringkasan referensi (gold summary) di sini..."></textarea>
-                    </div>
-                </div>
-            </div>
+            <a href="/" class="navbar-cta">Mulai Meringkas</a>
 
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Ringkasan Sistem (Candidate Summary)</h5>
-                    </div>
-                    <div class="card-body">
-                        <textarea id="candidateText" class="form-control" rows="10" 
-                            placeholder="Masukkan ringkasan hasil sistem di sini..."></textarea>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center mt-4">
-            <button class="btn btn-primary btn-lg" onclick="evaluateSummaries()">
-                <i class="fas fa-calculator me-2"></i>
-                Hitung ROUGE Score
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+                <i class="fas fa-bars"></i>
             </button>
         </div>
 
-        <div id="evaluationResult" class="mt-4" style="display: none;">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Hasil Evaluasi</h5>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="/">Beranda</a>
+            <a href="/history">Riwayat</a>
+            <a href="/evaluation">Evaluasi ROUGE</a>
+            <a href="/guide">Panduan</a>
+            <a href="/">Mulai Meringkas</a>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO ==================== -->
+    <section class="eval-hero">
+        <h1 class="eval-hero-title">
+            Evaluasi Ringkasan <span class="highlight">(ROUGE Score)</span>
+        </h1>
+        <p class="eval-hero-desc">
+            Bandingkan ringkasan hasil sistem TextRank dengan ringkasan referensi 
+            manusia atau teks asli untuk mengukur kualitas ringkasan secara otomatis.
+        </p>
+    </section>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="eval-container">
+        
+        <!-- ========== TAB SWITCHER MODE EVALUASI ========== -->
+        <div class="eval-tab-switcher" id="evalTabSwitcher">
+            <button class="tab-item active" data-tab="manual" onclick="switchEvalTab('manual')">
+                <i class="fas fa-edit" style="font-size: 10px;"></i> Manual
+            </button>
+            <button class="tab-item" data-tab="auto" onclick="switchEvalTab('auto')">
+                <i class="fas fa-magic" style="font-size: 10px;"></i> Otomatis
+            </button>
+        </div>
+
+        <!-- ========== MODE MANUAL ========== -->
+        <div id="manualModePanel">
+            <!-- Input Grid -->
+            <div class="eval-input-grid">
+                <!-- Kolom Kiri: Ringkasan Referensi -->
+                <div>
+                    <div class="eval-textarea-label">
+                        <span class="eval-label-icon gold"><i class="fas fa-star"></i></span>
+                        Ringkasan Referensi (Gold Standard)
+                    </div>
+                    <textarea id="referenceText" class="eval-textarea" 
+                        placeholder="Masukkan ringkasan yang dibuat oleh manusia sebagai acuan (gold standard)..."></textarea>
+                    <input type="file" id="refFileInput" accept=".txt" style="display: none;" onchange="loadRefFile(event)">
+                    <button class="eval-btn-sm" onclick="document.getElementById('refFileInput').click()">
+                        <i class="fas fa-upload"></i> Upload file .txt
+                    </button>
                 </div>
-                <div class="card-body">
-                    <table class="table table-bordered">
-                        <thead class="table-light">
+
+                <!-- Kolom Kanan: Ringkasan Sistem -->
+                <div>
+                    <div class="eval-textarea-label">
+                        <span class="eval-label-icon system"><i class="fas fa-robot"></i></span>
+                        Ringkasan Sistem
+                    </div>
+                    <textarea id="systemText" class="eval-textarea" 
+                        placeholder="Masukkan ringkasan hasil sistem TextRank, atau klik tombol di bawah untuk mengambil dari hasil ringkasan terakhir..."></textarea>
+                    <button class="eval-btn-sm" onclick="loadLastSummary()">
+                        <i class="fas fa-history"></i> Ambil dari Hasil Ringkasan Terakhir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Button Manual -->
+            <button class="eval-submit-btn" id="evaluateBtn" onclick="handleEvaluation()">
+                <i class="fas fa-calculator"></i> Hitung ROUGE Score
+            </button>
+        </div>
+
+        <!-- ========== MODE OTOMATIS ========== -->
+        <div id="autoModePanel" style="display: none;">
+            <div class="auto-panel">
+                <div class="auto-panel-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h4 class="auto-panel-title">Evaluasi Otomatis</h4>
+                <p class="auto-panel-desc">
+                    Sistem akan membandingkan <strong style="color: var(--indigo-text);">teks asli</strong> 
+                    dengan <strong style="color: var(--teal-text);">ringkasan sistem</strong> secara otomatis 
+                    menggunakan metrik ROUGE yang dioptimalkan (termasuk ROUGE-Content untuk kata kunci).
+                    <br>Pastikan Anda sudah melakukan peringkasan di halaman Beranda.
+                </p>
+                
+                <!-- Data Info Badges -->
+                <div class="auto-data-badges" id="autoDataBadges" style="display: none;">
+                    <span class="auto-data-badge original">
+                        📄 Teks Asli: <strong id="autoOriginalWC">—</strong> kata
+                    </span>
+                    <span class="auto-data-badge summary">
+                        📝 Ringkasan: <strong id="autoSummaryWC">—</strong> kata
+                    </span>
+                </div>
+                
+                <!-- No Data Warning -->
+                <div class="auto-no-data" id="autoNoData" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Belum ada data ringkasan. Lakukan peringkasan di halaman Beranda terlebih dahulu.</span>
+                </div>
+                
+                <!-- Submit Button Auto -->
+                <button class="eval-submit-btn" id="autoEvaluateBtn" onclick="handleAutoEvaluation()" style="margin: 0 auto;">
+                    <i class="fas fa-calculator"></i> Hitung ROUGE Otomatis
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== LOADING SPINNER ========== -->
+        <div id="loadingSpinner" style="display: none; text-align: center; padding: 20px;">
+            <div class="spinner-border" style="color: var(--indigo);" role="status">
+                <span class="visually-hidden">Memproses...</span>
+            </div>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Menghitung ROUGE score...</p>
+        </div>
+
+        <!-- ========== RESULTS CONTAINER ========== -->
+        <div id="resultsContainer" style="display: none;">
+            
+            <!-- Source Type Badge -->
+            <div style="text-align: center; margin-bottom: 4px;">
+                <span class="source-type-badge" id="sourceTypeBadge">Manual</span>
+            </div>
+            
+            <!-- Rouge Cards (4 cards) -->
+            <div class="rouge-cards" id="rougeCards"></div>
+
+            <!-- Rekap Table -->
+            <div class="panel" style="margin-bottom: 16px;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon indigo"><i class="fas fa-table" style="font-size: 10px;"></i></div>
+                        Tabel Rekap Hasil Evaluasi
+                    </div>
+                </div>
+                <div class="panel-body" style="overflow-x: auto;">
+                    <table class="rekap-table" id="rekapTable">
+                        <thead>
                             <tr>
                                 <th>Metrik</th>
-                                <th>Recall</th>
                                 <th>Precision</th>
+                                <th>Recall</th>
                                 <th>F1-Score</th>
+                                <th>Level</th>
                             </tr>
                         </thead>
-                        <tbody id="evaluationTable">
-                        </tbody>
+                        <tbody id="rekapTableBody"></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Overall Interpretation -->
+            <div class="overall-box" id="overallBox">
+                <div class="overall-icon" id="overallIcon"></div>
+                <div class="overall-text" id="overallText"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="eval-actions">
+                <button class="action-btn" onclick="copyResultsToClipboard()">
+                    <i class="fas fa-copy"></i> Salin Hasil
+                </button>
+                <button class="action-btn" onclick="downloadEvaluationReport()">
+                    <i class="fas fa-download"></i> Unduh Laporan (.txt)
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== ACCORDION PANDUAN ========== -->
+        <div class="accordion" style="margin-top: 20px;">
+            <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;">
+                <i class="fas fa-info-circle" style="color: var(--indigo-text);"></i> Panduan Evaluasi ROUGE
+            </h3>
+            
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Apa itu ROUGE Score?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-body">
+                    <p><strong>ROUGE (Recall-Oriented Understudy for Gisting Evaluation)</strong> 
+                    adalah metrik evaluasi otomatis untuk menilai kualitas ringkasan teks. 
+                    Metrik ini membandingkan ringkasan yang dihasilkan sistem dengan 
+                    ringkasan referensi. Semakin tinggi nilai ROUGE, semakin mirip 
+                    ringkasan sistem dengan referensi.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Metrik yang Digunakan
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-body">
+                    <p>Sistem ini menggunakan 4 metrik ROUGE:</p>
+                    <ul>
+                        <li><strong style="color: #4ade80;">ROUGE-1 (Unigram):</strong> Mengukur overlap kata tunggal</li>
+                        <li><strong style="color: #fbbf24;">ROUGE-2 (Bigram):</strong> Mengukur overlap pasangan dua kata berurutan</li>
+                        <li><strong style="color: #818cf8;">ROUGE-L (LCS):</strong> Mengukur kesamaan urutan kata terpanjang</li>
+                        <li><strong style="color: #a855f7;">ROUGE-Content:</strong> Mengukur overlap kata kunci penting (optimal untuk teks asli vs ringkasan)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Mode Manual vs Otomatis
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-body">
+                    <p>
+                        <strong>Mode Manual:</strong> Anda memasukkan ringkasan referensi (gold standard) 
+                        dan ringkasan sistem secara manual. Cocok untuk evaluasi formal.<br><br>
+                        <strong>Mode Otomatis:</strong> Sistem membandingkan teks asli dengan ringkasan 
+                        sistem. Cocok untuk evaluasi cepat. ROUGE-Content memberikan gambaran lebih 
+                        akurat untuk mode ini.
+                    </p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Cara Membaca Hasil
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-body">
+                    <p>
+                        <strong>Precision:</strong> Proporsi kata dalam ringkasan sistem yang juga muncul di referensi.<br>
+                        <strong>Recall:</strong> Proporsi kata dalam referensi yang berhasil ditangkap sistem.<br>
+                        <strong>F1-Score:</strong> Rata-rata harmonik precision dan recall (metrik utama).<br><br>
+                        <strong>Interpretasi F1:</strong><br>
+                        ≥ 0.50 → <span style="color: #4ade80;">Baik</span> — Ringkasan berkualitas baik<br>
+                        ≥ 0.30 → <span style="color: #fbbf24;">Cukup</span> — Ringkasan cukup baik<br>
+                        &lt; 0.30 → <span style="color: #f87171;">Kurang</span> — Ringkasan perlu perbaikan
+                    </p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Tips Mendapatkan Hasil Optimal
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-body">
+                    <p>
+                        <strong>Untuk Mode Otomatis:</strong><br>
+                        • Gunakan teks dengan struktur kalimat yang jelas<br>
+                        • Pilih rasio ringkasan 20-30% untuk hasil optimal<br>
+                        • Teks naratif/deskriptif lebih baik daripada teks teknis<br>
+                        • Perhatikan metrik ROUGE-Content sebagai indikator utama<br><br>
+                        <strong>Untuk Mode Manual:</strong><br>
+                        • Gunakan ringkasan referensi dari 2-3 orang ahli<br>
+                        • Pastikan panjang ringkasan referensi sebanding dengan ringkasan sistem
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 
-    <footer class="bg-dark text-white text-center py-3 mt-5">
-        <div class="container">
-            <p class="mb-0">
-                <strong>TextSum</strong> - Sistem Peringkasan Teks Otomatis Bahasa Indonesia
-            </p>
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-left">
+            © 2025 <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+        </div>
+        <div class="footer-right">
+            <a href="/guide" class="footer-link">Tentang</a>
+            <a href="/guide" class="footer-link">Dokumentasi</a>
+            <a href="/guide" class="footer-link">Kontak</a>
         </div>
     </footer>
 
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        async function evaluateSummaries() {
-            const reference = document.getElementById('referenceText').value.trim();
-            const candidate = document.getElementById('candidateText').value.trim();
+        // ============================================
+        // EVALUATION SCRIPTS
+        // ============================================
+        
+        let evaluationResults = null;
+        let currentEvalMode = 'manual';
 
-            if (!reference || !candidate) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Input Tidak Lengkap',
-                    text: 'Mohon isi kedua ringkasan terlebih dahulu'
-                });
-                return;
+        /**
+         * Switch tab mode evaluasi (Manual / Otomatis)
+         */
+        function switchEvalTab(tabName) {
+            currentEvalMode = tabName;
+            
+            // Update tab buttons
+            document.querySelectorAll('#evalTabSwitcher .tab-item').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.tab === tabName) btn.classList.add('active');
+            });
+            
+            // Show/hide panels
+            const manualPanel = document.getElementById('manualModePanel');
+            const autoPanel = document.getElementById('autoModePanel');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            if (tabName === 'manual') {
+                if (manualPanel) manualPanel.style.display = 'block';
+                if (autoPanel) autoPanel.style.display = 'none';
+            } else {
+                if (manualPanel) manualPanel.style.display = 'none';
+                if (autoPanel) autoPanel.style.display = 'block';
+                if (resultsContainer) resultsContainer.style.display = 'none';
+                // Cek ketersediaan data
+                checkAutoDataAvailability();
             }
+        }
 
+        /**
+         * Cek ketersediaan data untuk auto-evaluate
+         */
+        async function checkAutoDataAvailability() {
+            try {
+                const response = await fetch('/check-auto-data');
+                const result = await response.json();
+                
+                const autoDataBadges = document.getElementById('autoDataBadges');
+                const autoNoData = document.getElementById('autoNoData');
+                const autoEvaluateBtn = document.getElementById('autoEvaluateBtn');
+                const autoOriginalWC = document.getElementById('autoOriginalWC');
+                const autoSummaryWC = document.getElementById('autoSummaryWC');
+                
+                if (result.has_data && result.data) {
+                    if (autoDataBadges) autoDataBadges.style.display = 'flex';
+                    if (autoNoData) autoNoData.style.display = 'none';
+                    if (autoEvaluateBtn) autoEvaluateBtn.disabled = false;
+                    if (autoOriginalWC) autoOriginalWC.textContent = result.data.original_word_count.toLocaleString('id-ID');
+                    if (autoSummaryWC) autoSummaryWC.textContent = result.data.summary_word_count.toLocaleString('id-ID');
+                } else {
+                    if (autoDataBadges) autoDataBadges.style.display = 'none';
+                    if (autoNoData) autoNoData.style.display = 'block';
+                    if (autoEvaluateBtn) autoEvaluateBtn.disabled = true;
+                }
+            } catch (e) {
+                console.log('Gagal mengecek data auto-evaluasi:', e);
+            }
+        }
+
+        /**
+         * Handle auto-evaluation (Teks Asli vs Ringkasan Sistem)
+         */
+        async function handleAutoEvaluation() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('autoEvaluateBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/auto-evaluate', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.error) {
+                    showToast(result.message, 'error');
+                    return;
+                }
+                
+                evaluationResults = result.data;
+                renderResults(result.data);
+                
+            } catch (error) {
+                showToast('Gagal menghubungi server.', 'error');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('autoEvaluateBtn').disabled = false;
+            }
+        }
+
+        /**
+         * Load ringkasan terakhir dari localStorage
+         */
+        function loadLastSummary() {
+            const lastSummary = localStorage.getItem('lastSummary');
+            if (lastSummary) {
+                document.getElementById('systemText').value = lastSummary;
+                showToast('Ringkasan terakhir berhasil dimuat!', 'success');
+            } else {
+                showToast('Tidak ada ringkasan tersimpan. Lakukan peringkasan di halaman Beranda terlebih dahulu.', 'warning');
+            }
+        }
+
+        /**
+         * Load file .txt untuk referensi
+         */
+        function loadRefFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('referenceText').value = e.target.result;
+                showToast('File referensi berhasil dimuat!', 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * Handle form submission untuk evaluasi manual
+         */
+        async function handleEvaluation() {
+            const reference = document.getElementById('referenceText').value.trim();
+            const system = document.getElementById('systemText').value.trim();
+            
+            if (!reference) { 
+                showToast('Mohon masukkan ringkasan referensi terlebih dahulu.', 'warning'); 
+                return; 
+            }
+            if (!system) { 
+                showToast('Mohon masukkan ringkasan sistem terlebih dahulu.', 'warning'); 
+                return; 
+            }
+            
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('evaluateBtn').disabled = true;
+            
             try {
                 const response = await fetch('/evaluate', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ reference, candidate })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        reference_summary: reference, 
+                        system_summary: system 
+                    })
                 });
-
+                
                 const result = await response.json();
-
-                if (result.error) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal',
-                        text: result.message
-                    });
-                    return;
+                
+                if (result.error) { 
+                    showToast(result.message, 'error'); 
+                    return; 
                 }
-
-                const data = result.data;
-                const tableBody = document.getElementById('evaluationTable');
-                tableBody.innerHTML = `
-                    <tr>
-                        <td><strong>ROUGE-1</strong></td>
-                        <td>${(data.rouge_1.recall * 100).toFixed(2)}%</td>
-                        <td>${(data.rouge_1.precision * 100).toFixed(2)}%</td>
-                        <td><strong>${(data.rouge_1.f1 * 100).toFixed(2)}%</strong></td>
-                    </tr>
-                    <tr>
-                        <td><strong>ROUGE-2</strong></td>
-                        <td>${(data.rouge_2.recall * 100).toFixed(2)}%</td>
-                        <td>${(data.rouge_2.precision * 100).toFixed(2)}%</td>
-                        <td><strong>${(data.rouge_2.f1 * 100).toFixed(2)}%</strong></td>
-                    </tr>
-                    <tr>
-                        <td><strong>ROUGE-L</strong></td>
-                        <td>${(data.rouge_l.recall * 100).toFixed(2)}%</td>
-                        <td>${(data.rouge_l.precision * 100).toFixed(2)}%</td>
-                        <td><strong>${(data.rouge_l.f1 * 100).toFixed(2)}%</strong></td>
-                    </tr>
-                `;
-
-                document.getElementById('evaluationResult').style.display = 'block';
+                
+                evaluationResults = result.data;
+                renderResults(result.data);
+                
             } catch (error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Gagal menghubungi server'
-                });
+                showToast('Gagal menghubungi server.', 'error');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('evaluateBtn').disabled = false;
             }
         }
+
+        /**
+         * Render semua hasil evaluasi
+         */
+        function renderResults(data) {
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+            // Update source type badge
+            const badge = document.getElementById('sourceTypeBadge');
+            if (badge && data.source_type) {
+                if (data.source_type.includes('Otomatis')) {
+                    badge.textContent = '🤖 ' + data.source_type;
+                    badge.className = 'source-type-badge auto';
+                } else {
+                    badge.textContent = '✍️ ' + data.source_type;
+                    badge.className = 'source-type-badge manual';
+                }
+            }
+            
+            renderRougeCards(data);
+            renderRekapTable(data);
+            renderOverall(data);
+            
+            // Scroll ke hasil
+            document.getElementById('resultsContainer').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        /**
+         * Render 4 ROUGE cards dengan progress bar
+         */
+        function renderRougeCards(data) {
+            const cards = [
+                { 
+                    id: 'rouge_1', 
+                    title: 'ROUGE-1 (Unigram)', 
+                    tooltip: 'Mengukur overlap kata tunggal antara ringkasan sistem dan referensi', 
+                    accent: 'green', 
+                    data: data.rouge_1, 
+                    level: data.interpretation.rouge_1_level 
+                },
+                { 
+                    id: 'rouge_2', 
+                    title: 'ROUGE-2 (Bigram)', 
+                    tooltip: 'Mengukur overlap pasangan dua kata berurutan', 
+                    accent: 'amber', 
+                    data: data.rouge_2, 
+                    level: data.interpretation.rouge_2_level 
+                },
+                { 
+                    id: 'rouge_l', 
+                    title: 'ROUGE-L (LCS)', 
+                    tooltip: 'Mengukur kesamaan urutan kata terpanjang (Longest Common Subsequence)', 
+                    accent: 'blue', 
+                    data: data.rouge_l, 
+                    level: data.interpretation.rouge_l_level 
+                },
+                { 
+                    id: 'rouge_content', 
+                    title: 'ROUGE-Content', 
+                    tooltip: 'Mengukur overlap kata kunci penting — optimal untuk evaluasi Teks Asli vs Ringkasan', 
+                    accent: 'purple', 
+                    data: data.rouge_content || data.rouge_1, 
+                    level: data.interpretation.rouge_content_level || data.interpretation.rouge_1_level 
+                }
+            ];
+            
+            let html = '';
+            cards.forEach(card => {
+                html += `
+                    <div class="rouge-card">
+                        <div class="rouge-card-accent ${card.accent}"></div>
+                        <div class="rouge-card-body">
+                            <div class="rouge-card-title" title="${card.tooltip}">
+                                ${card.title}
+                                <span class="rouge-card-badge ${card.level.toLowerCase()}">${card.level}</span>
+                            </div>
+                            <div class="rouge-bar-group">
+                                <div class="rouge-bar-label">
+                                    <span>Precision</span>
+                                    <span>${card.data.precision.toFixed(4)}</span>
+                                </div>
+                                <div class="rouge-bar">
+                                    <div class="rouge-bar-fill precision" data-width="${(card.data.precision * 100).toFixed(1)}%"></div>
+                                </div>
+                            </div>
+                            <div class="rouge-bar-group">
+                                <div class="rouge-bar-label">
+                                    <span>Recall</span>
+                                    <span>${card.data.recall.toFixed(4)}</span>
+                                </div>
+                                <div class="rouge-bar">
+                                    <div class="rouge-bar-fill recall" data-width="${(card.data.recall * 100).toFixed(1)}%"></div>
+                                </div>
+                            </div>
+                            <div class="rouge-bar-group">
+                                <div class="rouge-bar-label">
+                                    <span>F1-Score</span>
+                                    <span>${card.data.f1.toFixed(4)}</span>
+                                </div>
+                                <div class="rouge-bar">
+                                    <div class="rouge-bar-fill f1" data-width="${(card.data.f1 * 100).toFixed(1)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('rougeCards').innerHTML = html;
+            
+            // Animasi progress bar dengan staggered delay
+            setTimeout(() => {
+                document.querySelectorAll('.rouge-bar-fill').forEach((bar, i) => {
+                    setTimeout(() => { 
+                        bar.style.width = bar.dataset.width; 
+                    }, i * 80);
+                });
+            }, 200);
+        }
+
+        /**
+         * Render tabel rekap hasil
+         */
+        function renderRekapTable(data) {
+            const rows = [
+                { 
+                    name: 'ROUGE-1', 
+                    ...data.rouge_1, 
+                    level: data.interpretation.rouge_1_level,
+                    icon: '🟢'
+                },
+                { 
+                    name: 'ROUGE-2', 
+                    ...data.rouge_2, 
+                    level: data.interpretation.rouge_2_level,
+                    icon: '🟡'
+                },
+                { 
+                    name: 'ROUGE-L', 
+                    ...data.rouge_l, 
+                    level: data.interpretation.rouge_l_level,
+                    icon: '🔵'
+                },
+                { 
+                    name: 'ROUGE-Content', 
+                    ...(data.rouge_content || data.rouge_1), 
+                    level: data.interpretation.rouge_content_level || data.interpretation.rouge_1_level,
+                    icon: '🟣'
+                }
+            ];
+            
+            let html = '';
+            rows.forEach(row => {
+                const levelBadge = row.level === 'Baik' 
+                    ? '<span style="color:#4ade80;font-weight:600;">✅ Baik</span>' 
+                    : row.level === 'Cukup' 
+                        ? '<span style="color:#fbbf24;font-weight:600;">⚠️ Cukup</span>' 
+                        : '<span style="color:#f87171;font-weight:600;">❌ Kurang</span>';
+                
+                html += `
+                    <tr>
+                        <td class="metric-name">${row.icon} ${row.name}</td>
+                        <td>${row.precision.toFixed(4)}</td>
+                        <td>${row.recall.toFixed(4)}</td>
+                        <td class="f1-highlight">${row.f1.toFixed(4)}</td>
+                        <td>${levelBadge}</td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('rekapTableBody').innerHTML = html;
+        }
+
+        /**
+         * Render interpretasi keseluruhan
+         */
+        function renderOverall(data) {
+            const overallBox = document.getElementById('overallBox');
+            const overallIcon = document.getElementById('overallIcon');
+            const overallText = document.getElementById('overallText');
+            
+            // Gunakan ROUGE-Content sebagai acuan utama untuk mode otomatis
+            const contentF1 = data.rouge_content ? data.rouge_content.f1 : data.rouge_1.f1;
+            const avgF1 = currentEvalMode === 'auto' 
+                ? (data.rouge_1.f1 * 0.25 + data.rouge_l.f1 * 0.25 + contentF1 * 0.5)
+                : (data.rouge_1.f1 + data.rouge_2.f1 + data.rouge_l.f1) / 3;
+            
+            let level = 'kurang', icon = '⚠️';
+            if (avgF1 >= 0.50) { 
+                level = 'baik'; 
+                icon = '✅'; 
+            } else if (avgF1 >= 0.30) { 
+                level = 'cukup'; 
+                icon = 'ℹ️'; 
+            }
+            
+            overallBox.className = 'overall-box ' + level;
+            overallIcon.className = 'overall-icon ' + level;
+            overallIcon.textContent = icon;
+            overallText.innerHTML = `
+                <strong>Interpretasi Keseluruhan:</strong><br>
+                ${data.interpretation.overall}
+                <br><br>
+                <small style="color: var(--text-muted);">
+                    Rata-rata F1: ${avgF1.toFixed(4)} | 
+                    Mode: ${currentEvalMode === 'auto' ? 'Otomatis (Teks Asli vs Ringkasan)' : 'Manual (Referensi vs Sistem)'}
+                </small>
+            `;
+        }
+
+        /**
+         * Salin hasil ke clipboard
+         */
+        function copyResultsToClipboard() {
+            if (!evaluationResults) { 
+                showToast('Tidak ada hasil untuk disalin.', 'warning'); 
+                return; 
+            }
+            
+            const d = evaluationResults;
+            const rc = d.rouge_content || d.rouge_1;
+            const rcl = d.interpretation.rouge_content_level || d.interpretation.rouge_1_level;
+            
+            const text = [
+                '═══════════════════════════════════',
+                ' LAPORAN EVALUASI ROUGE SCORE',
+                ' Sistem: SummariKu - TextRank',
+                ` Mode: ${d.source_type || 'Manual'}`,
+                '═══════════════════════════════════',
+                ` ROUGE-1     | P: ${d.rouge_1.precision.toFixed(4)} | R: ${d.rouge_1.recall.toFixed(4)} | F1: ${d.rouge_1.f1.toFixed(4)} | ${d.interpretation.rouge_1_level}`,
+                ` ROUGE-2     | P: ${d.rouge_2.precision.toFixed(4)} | R: ${d.rouge_2.recall.toFixed(4)} | F1: ${d.rouge_2.f1.toFixed(4)} | ${d.interpretation.rouge_2_level}`,
+                ` ROUGE-L     | P: ${d.rouge_l.precision.toFixed(4)} | R: ${d.rouge_l.recall.toFixed(4)} | F1: ${d.rouge_l.f1.toFixed(4)} | ${d.interpretation.rouge_l_level}`,
+                ` ROUGE-Content | P: ${rc.precision.toFixed(4)} | R: ${rc.recall.toFixed(4)} | F1: ${rc.f1.toFixed(4)} | ${rcl}`,
+                '═══════════════════════════════════',
+                ` Interpretasi: ${d.interpretation.overall}`,
+                '═══════════════════════════════════'
+            ].join('\n');
+            
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('Hasil berhasil disalin ke clipboard!', 'success'))
+                .catch(() => showToast('Gagal menyalin.', 'error'));
+        }
+
+        /**
+         * Unduh laporan evaluasi sebagai file .txt
+         */
+        function downloadEvaluationReport() {
+            if (!evaluationResults) { 
+                showToast('Tidak ada hasil untuk diunduh.', 'warning'); 
+                return; 
+            }
+            
+            const d = evaluationResults;
+            const now = new Date().toLocaleString('id-ID');
+            const rc = d.rouge_content || d.rouge_1;
+            const rcl = d.interpretation.rouge_content_level || d.interpretation.rouge_1_level;
+            
+            const report = [
+                '================================',
+                'LAPORAN EVALUASI ROUGE SCORE',
+                'Sistem: SummariKu - Automatic Text Summarization TextRank',
+                `Mode: ${d.source_type || 'Manual'}`,
+                `Tanggal: ${now}`,
+                '================================',
+                '',
+                'ROUGE-1 (Unigram):',
+                `  Precision : ${d.rouge_1.precision.toFixed(4)}`,
+                `  Recall    : ${d.rouge_1.recall.toFixed(4)}`,
+                `  F1-Score  : ${d.rouge_1.f1.toFixed(4)}`,
+                `  Level     : ${d.interpretation.rouge_1_level}`,
+                '',
+                'ROUGE-2 (Bigram):',
+                `  Precision : ${d.rouge_2.precision.toFixed(4)}`,
+                `  Recall    : ${d.rouge_2.recall.toFixed(4)}`,
+                `  F1-Score  : ${d.rouge_2.f1.toFixed(4)}`,
+                `  Level     : ${d.interpretation.rouge_2_level}`,
+                '',
+                'ROUGE-L (LCS):',
+                `  Precision : ${d.rouge_l.precision.toFixed(4)}`,
+                `  Recall    : ${d.rouge_l.recall.toFixed(4)}`,
+                `  F1-Score  : ${d.rouge_l.f1.toFixed(4)}`,
+                `  Level     : ${d.interpretation.rouge_l_level}`,
+                '',
+                'ROUGE-Content (Kata Kunci):',
+                `  Precision : ${rc.precision.toFixed(4)}`,
+                `  Recall    : ${rc.recall.toFixed(4)}`,
+                `  F1-Score  : ${rc.f1.toFixed(4)}`,
+                `  Level     : ${rcl}`,
+                '',
+                '================================',
+                'Interpretasi Keseluruhan:',
+                d.interpretation.overall,
+                '================================'
+            ].join('\n');
+            
+            const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'laporan_rouge_' + new Date().toISOString().slice(0, 10) + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Laporan berhasil diunduh!', 'success');
+        }
+
+        /**
+         * Toggle accordion
+         */
+        function toggleAccordion(header) {
+            header.classList.toggle('active');
+            const body = header.nextElementSibling;
+            if (body) body.classList.toggle('open');
+        }
+
+        /**
+         * Toast notification
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            
+            const iconMap = {
+                success: '<i class="fas fa-check-circle" style="color:#4ade80;"></i>',
+                error: '<i class="fas fa-times-circle" style="color:#ef4444;"></i>',
+                warning: '<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i>',
+                info: '<i class="fas fa-info-circle" style="color:#818cf8;"></i>'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `${iconMap[type] || iconMap.info} ${message}`;
+            container.appendChild(toast);
+            
+            // Batasi jumlah toast
+            const toasts = container.querySelectorAll('.toast');
+            if (toasts.length > 5) toasts[0].remove();
+            
+            // Auto dismiss
+            setTimeout(() => { 
+                toast.classList.add('fade-out'); 
+                setTimeout(() => toast.remove(), 300); 
+            }, 2500);
+            
+            // Klik untuk dismiss
+            toast.addEventListener('click', () => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            });
+        }
+
+        /**
+         * Mobile menu toggle
+         */
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            if (menu) menu.classList.toggle('active');
+        }
+
+        // Tutup mobile menu saat klik di luar
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            if (menu && hamburger && !menu.contains(e.target) && !hamburger.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // Inisialisasi: cek mode default
+        document.addEventListener('DOMContentLoaded', function() {
+            // Default mode manual
+            switchEvalTab('manual');
+        });
     </script>
 </body>
 </html>

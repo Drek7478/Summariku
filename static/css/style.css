@@ -2598,3 +2598,5 @@ body {
   
   .history-stats { flex-direction: column; gap: 4px; }
 }
+
+.rouge-card-accent.purple { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
