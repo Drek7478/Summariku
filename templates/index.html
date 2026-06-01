@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SummariKu — Automatic Text Summarization Bahasa Indonesia</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <div class="brand-logo">SK</div>
+                <span class="brand-text">SummariKu</span>
+                <span class="brand-badge">TextRank</span>
+            </a>
+
+            <ul class="navbar-menu">
+                <li><a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a></li>
+                <li><a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a></li>
+                <li><a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a></li>
+            </ul>
+
+            <a href="#main-content" class="navbar-cta">Mulai Meringkas</a>
+
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a>
+            <a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a>
+            <a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a>
+            <a href="#main-content">Mulai Meringkas</a>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="container">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">SISTEM AKTIF · BAHASA INDONESIA</span>
+            </div>
+
+            <h1 class="hero-title">
+                Sistem Peringkasan Teks Otomatis<br>
+                <span class="highlight">Summarization</span> Bahasa Indonesia
+            </h1>
+
+            <p class="hero-desc">
+                Meringkas dokumen teks bahasa Indonesia secara otomatis menggunakan algoritma 
+                TextRank berbasis graph dengan TF-IDF dan cosine similarity. Dukung input langsung 
+                maupun upload file PDF dan DOCX.
+            </p>
+
+            <div class="hero-chips">
+                <div class="chip">
+                    <span class="chip-dot indigo"></span>
+                    TextRank Graph-Based
+                </div>
+                <div class="chip">
+                    <span class="chip-dot teal"></span>
+                    TF-IDF Cosine Similarity
+                </div>
+                <div class="chip">
+                    <span class="chip-dot orange"></span>
+                    PySastrawi Stemming
+                </div>
+                <div class="chip">
+                    <span class="chip-dot green"></span>
+                    PDF &amp; DOCX Support
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN GRID ==================== -->
+    <div class="main-grid" id="main-content">
+        
+        <!-- ========== KOLOM KIRI ========== -->
+        <div class="left-column">
+            
+            <!-- Panel 1: Input Teks -->
+            <div class="panel" style="margin-bottom: 14px;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon indigo">
+                            <i class="fas fa-pencil-alt" style="font-size: 10px;"></i>
+                        </div>
+                        Input Teks
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <!-- Tab Switcher -->
+                    <div class="tab-switcher" id="inputTabSwitcher">
+                        <button class="tab-item active" data-tab="ketik" onclick="switchTab('ketik')">
+                            <i class="fas fa-keyboard" style="font-size: 10px;"></i>
+                            Ketik / Tempel
+                        </button>
+                        <button class="tab-item" data-tab="upload" onclick="switchTab('upload')">
+                            <i class="fas fa-upload" style="font-size: 10px;"></i>
+                            Upload File
+                        </button>
+                    </div>
+
+                    <!-- Tab: Ketik / Tempel -->
+                    <div class="tab-content-pane active" id="tab-ketik">
+                        <div class="textarea-wrapper">
+                            <textarea 
+                                id="inputText" 
+                                class="textarea-input" 
+                                placeholder="Tempelkan atau ketik teks bahasa Indonesia di sini..."
+                                oninput="updateCharCounter()"
+                            ></textarea>
+                            <button class="clear-text-btn" id="clearTextBtn" onclick="clearText()" title="Hapus teks">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="char-counter" id="charCounter">
+                            <span id="charCount">0</span> karakter
+                        </div>
+                    </div>
+
+                    <!-- Tab: Upload File -->
+                    <div class="tab-content-pane" id="tab-upload">
+                        <div class="drop-zone" id="dropZone">
+                            <div class="drop-zone-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                </svg>
+                            </div>
+                            <div class="drop-zone-title">Seret &amp; Lepas File di Sini</div>
+                            <div class="drop-zone-subtitle">atau klik untuk memilih file dari komputer Anda</div>
+                            <div class="drop-zone-formats">
+                                <span class="format-pill">PDF</span>
+                                <span class="format-pill">DOCX</span>
+                            </div>
+                            <div class="drop-zone-info">Maks. 10 MB</div>
+                            <input type="file" id="fileInput" class="d-none" accept=".pdf,.docx" onchange="handleFileSelect(event)">
+                        </div>
+
+                        <div class="file-info-card" id="fileInfoCard">
+                            <div class="file-info-icon">
+                                <i class="fas fa-file-alt" style="font-size: 14px;"></i>
+                            </div>
+                            <div class="file-info-details">
+                                <div class="file-info-name" id="fileName">—</div>
+                                <div class="file-info-size" id="fileSize">—</div>
+                            </div>
+                            <button class="file-info-remove" onclick="removeFile()" title="Hapus file">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Settings Card -->
+                    <div class="settings-card" style="margin-top: 12px;">
+                        <div class="mode-pills" id="modePills">
+                            <button class="mode-pill active" data-mode="ratio" onclick="switchMode('ratio')">
+                                Persentase
+                            </button>
+                            <button class="mode-pill" data-mode="sentences" onclick="switchMode('sentences')">
+                                Jumlah Kalimat
+                            </button>
+                        </div>
+
+                        <div class="slider-group" id="ratioGroup">
+                            <div class="slider-label">
+                                <span class="slider-label-text">Rasio Ringkasan</span>
+                                <span class="slider-value" id="ratioValueBadge">30%</span>
+                            </div>
+                            <input type="range" class="ratio-slider" id="ratioSlider" min="10" max="50" value="30" step="5" oninput="updateRatioValue()">
+                            <div class="slider-scale">
+                                <span>10%</span>
+                                <span>50%</span>
+                            </div>
+                        </div>
+
+                        <div class="sentence-count-group" id="sentenceCountGroup">
+                            <label class="sentence-count-label" for="sentenceCount">Jumlah Kalimat (1–15)</label>
+                            <input type="number" class="sentence-count-input" id="sentenceCount" min="1" max="15" value="5">
+                        </div>
+                    </div>
+
+                    <!-- Summarize Button -->
+                    <button class="summarize-btn" id="summarizeBtn" onclick="summarizeText()" disabled>
+                        <span class="btn-icon">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M13 2L3 14h6l-2 8 10-12h-6l2-8z"/>
+                            </svg>
+                        </span>
+                        <span class="btn-text">Ringkas Sekarang</span>
+                        <span class="spinner"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 2: Alur Pemrosesan -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon teal">
+                            <i class="fas fa-chart-bar" style="font-size: 10px;"></i>
+                        </div>
+                        Alur Pemrosesan
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="pipeline-steps" id="pipelineSteps">
+                        <div class="pipeline-step" data-step="0">
+                            <div class="pipeline-dot idle">1</div>
+                            <div class="pipeline-label">Preprocessing</div>
+                        </div>
+                        <div class="pipeline-step" data-step="1">
+                            <div class="pipeline-dot idle">2</div>
+                            <div class="pipeline-label">TF-IDF</div>
+                        </div>
+                        <div class="pipeline-step" data-step="2">
+                            <div class="pipeline-dot idle">3</div>
+                            <div class="pipeline-label">Graph Build</div>
+                        </div>
+                        <div class="pipeline-step" data-step="3">
+                            <div class="pipeline-dot idle">4</div>
+                            <div class="pipeline-label">PageRank</div>
+                        </div>
+                        <div class="pipeline-step" data-step="4">
+                            <div class="pipeline-dot idle">5</div>
+                            <div class="pipeline-label">Output</div>
+                        </div>
+                    </div>
+
+                    <div class="status-bar">
+                        <span class="status-bar-dot"></span>
+                        <span class="status-bar-text" id="statusBarText">Menunggu input teks...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== KOLOM KANAN ========== -->
+        <div class="right-column">
+            
+            <!-- Stat Cards -->
+            <div class="stat-row" id="statRow">
+                <div class="stat-card s1">
+                    <div class="stat-value empty" id="statOriginal">—</div>
+                    <div class="stat-label">Kata Asli</div>
+                </div>
+                <div class="stat-card s2">
+                    <div class="stat-value empty" id="statSummary">—</div>
+                    <div class="stat-label">Kata Ringkasan</div>
+                </div>
+                <div class="stat-card s3">
+                    <div class="stat-value empty" id="statCompression">—</div>
+                    <div class="stat-label">Terkompresi</div>
+                </div>
+            </div>
+
+            <!-- Panel Hasil Ringkasan -->
+            <div class="panel result-panel" style="margin-bottom: 14px;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon teal">
+                            <i class="fas fa-file-alt" style="font-size: 10px;"></i>
+                        </div>
+                        Hasil Ringkasan
+                        <span class="result-badge" id="resultBadge" style="display: none;">0 KALIMAT</span>
+                    </div>
+                    <div class="result-actions">
+                        <button class="action-btn" onclick="copySummary()" title="Salin ringkasan">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                            </svg>
+                            Salin
+                        </button>
+                        <button class="action-btn" onclick="downloadSummary()" title="Unduh ringkasan">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                            </svg>
+                            Unduh
+                        </button>
+                    </div>
+                </div>
+                <div class="result-body" id="resultBody">
+                    <div class="result-placeholder" id="resultPlaceholder">
+                        <div class="placeholder-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <span class="placeholder-text">Hasil ringkasan akan muncul di sini</span>
+                    </div>
+                    <div id="summaryContent" style="display: none;"></div>
+                </div>
+                <div class="result-footer" id="resultFooter" style="display: none;">
+                    <span>Kalimat dipilih: <span class="sentence-nums" id="selectedNums">—</span> dari <span id="totalNums">—</span> kalimat total</span>
+                    <span class="status-badge-done">SELESAI</span>
+                </div>
+            </div>
+
+            <!-- Panel Skor PageRank -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon indigo">
+                            <i class="fas fa-chart-bar" style="font-size: 10px;"></i>
+                        </div>
+                        Skor PageRank Kalimat
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="pagerank-list" id="pagerankList">
+                        <div style="text-align: center; padding: 20px; color: var(--text-faint); font-size: 11px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4" style="margin-bottom: 6px;">
+                                <rect x="3" y="12" width="3" height="9" rx="1"/>
+                                <rect x="10" y="7" width="3" height="14" rx="1"/>
+                                <rect x="17" y="3" width="3" height="18" rx="1"/>
+                            </svg>
+                            <br>Skor akan muncul setelah peringkasan
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-left">
+            <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+        </div>
+        <div class="footer-right">
+            <a href="/guide" class="footer-link">Tentang</a>
+            <a href="/guide" class="footer-link">Dokumentasi</a>
+            <a href="/guide" class="footer-link">Kontak</a>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

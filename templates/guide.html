@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Penggunaan — SummariKu</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <div class="brand-logo">SK</div>
+                <span class="brand-text">SummariKu</span>
+                <span class="brand-badge">TextRank</span>
+            </a>
+
+            <ul class="navbar-menu">
+                <li><a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a></li>
+                <li><a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a></li>
+                <li><a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a></li>
+            </ul>
+
+            <a href="/" class="navbar-cta">Mulai Meringkas</a>
+
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a>
+            <a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a>
+            <a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a>
+            <a href="/">Mulai Meringkas</a>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="container">
+            <h1 class="hero-title">
+                Panduan <span class="highlight">Penggunaan</span>
+            </h1>
+            <p class="hero-desc" style="max-width: 540px;">
+                Pelajari cara menggunakan SummariKu dan pahami cara kerja algoritma TextRank secara mendalam.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== CONTENT ==================== -->
+    <div style="max-width: 800px; margin: 0 auto; padding: 20px 16px 40px;">
+        
+        <!-- ===== BAGIAN A: Cara Menggunakan Sistem ===== -->
+        <h2 class="guide-section-title">Cara Menggunakan Sistem</h2>
+        
+        <div class="guide-steps">
+            <!-- Langkah 1 -->
+            <div class="guide-step-card">
+                <div class="guide-step-number">1</div>
+                <div>
+                    <h3 class="guide-step-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        Pilih Metode Input
+                    </h3>
+                    <p class="guide-step-desc">
+                        Tersedia dua cara memasukkan teks. Pertama, ketik atau tempel teks langsung ke dalam textarea. Kedua, unggah file dokumen berformat PDF atau DOCX — sistem akan mengekstrak teks secara otomatis.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="guide-step-card">
+                <div class="guide-step-number">2</div>
+                <div>
+                    <h3 class="guide-step-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="2">
+                            <line x1="4" y1="21" x2="4" y2="14"/>
+                            <line x1="4" y1="10" x2="4" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12" y2="3"/>
+                            <line x1="20" y1="21" x2="20" y2="16"/>
+                            <line x1="20" y1="12" x2="20" y2="3"/>
+                            <line x1="1" y1="14" x2="7" y2="14"/>
+                            <line x1="9" y1="8" x2="15" y2="8"/>
+                            <line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
+                        Atur Parameter Ringkasan
+                    </h3>
+                    <p class="guide-step-desc">
+                        Pilih mode ringkasan: Persentase (10%–50% dari panjang teks asli) atau Jumlah Kalimat (1–15 kalimat). Gunakan slider untuk menyesuaikan tingkat kompresi yang diinginkan.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="guide-step-card">
+                <div class="guide-step-number">3</div>
+                <div>
+                    <h3 class="guide-step-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        Proses Ringkasan
+                    </h3>
+                    <p class="guide-step-desc">
+                        Klik tombol 'Ringkas Sekarang'. Sistem akan memproses teks melalui lima tahap: preprocessing, pembobotan TF-IDF, pembangunan graph, perhitungan PageRank, dan ekstraksi kalimat terbaik.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Langkah 4 -->
+            <div class="guide-step-card">
+                <div class="guide-step-number">4</div>
+                <div>
+                    <h3 class="guide-step-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Baca Hasil & Skor PageRank
+                    </h3>
+                    <p class="guide-step-desc">
+                        Hasil ringkasan ditampilkan dengan highlight pada kalimat yang terpilih. Panel skor PageRank menunjukkan tingkat kepentingan setiap kalimat — semakin panjang bar, semakin penting kalimat tersebut.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Langkah 5 -->
+            <div class="guide-step-card">
+                <div class="guide-step-number">5</div>
+                <div>
+                    <h3 class="guide-step-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Simpan Hasil Ringkasan
+                    </h3>
+                    <p class="guide-step-desc">
+                        Salin ringkasan ke clipboard atau unduh sebagai file .txt. Hasil juga tersimpan otomatis di halaman Riwayat selama sesi berlangsung.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BAGIAN B: Cara Kerja Algoritma ===== -->
+        <h2 class="guide-section-title">Cara Kerja Algoritma TextRank</h2>
+        
+        <div class="guide-timeline">
+            <!-- Tahap 1 -->
+            <div class="guide-timeline-item">
+                <div class="guide-timeline-dot indigo"></div>
+                <div>
+                    <h3 class="guide-timeline-title">Preprocessing Teks</h3>
+                    <p class="guide-timeline-desc">
+                        Teks masukan diproses melalui serangkaian tahap pembersihan: case folding (semua huruf menjadi kecil), tokenisasi kalimat, penghapusan stopwords menggunakan daftar stopwords bahasa Indonesia, dan stemming menggunakan library PySastrawi untuk mendapatkan kata dasar.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tahap 2 -->
+            <div class="guide-timeline-item">
+                <div class="guide-timeline-dot teal"></div>
+                <div>
+                    <h3 class="guide-timeline-title">Representasi TF-IDF</h3>
+                    <p class="guide-timeline-desc">
+                        Setiap kalimat direpresentasikan sebagai vektor numerik menggunakan metode TF-IDF (Term Frequency–Inverse Document Frequency). Nilai TF-IDF mencerminkan seberapa penting sebuah kata dalam konteks kalimat tersebut dibandingkan seluruh dokumen.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tahap 3 -->
+            <div class="guide-timeline-item">
+                <div class="guide-timeline-dot purple"></div>
+                <div>
+                    <h3 class="guide-timeline-title">Pembangunan Graph Kemiripan</h3>
+                    <p class="guide-timeline-desc">
+                        Sistem membangun sebuah graf berbobot di mana setiap simpul merepresentasikan satu kalimat. Bobot pada setiap sisi dihitung menggunakan cosine similarity antara dua vektor TF-IDF kalimat yang bersangkutan. Nilai cosine similarity berkisar antara 0 (tidak mirip) hingga 1 (identik).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tahap 4 -->
+            <div class="guide-timeline-item">
+                <div class="guide-timeline-dot amber"></div>
+                <div>
+                    <h3 class="guide-timeline-title">Perhitungan PageRank</h3>
+                    <p class="guide-timeline-desc">
+                        Algoritma PageRank — yang diadaptasi dari mesin pencari Google — dijalankan secara iteratif pada graf tersebut. Setiap kalimat 'meminjam' kepentingan dari kalimat lain yang mirip dengannya. Setelah konvergen, setiap kalimat memiliki skor kepentingan akhir.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tahap 5 -->
+            <div class="guide-timeline-item">
+                <div class="guide-timeline-dot green"></div>
+                <div>
+                    <h3 class="guide-timeline-title">Ekstraksi Ringkasan</h3>
+                    <p class="guide-timeline-desc">
+                        Kalimat-kalimat diurutkan berdasarkan skor PageRank dari tertinggi ke terendah. Sejumlah kalimat teratas dipilih sesuai parameter yang ditentukan pengguna. Kalimat yang terpilih kemudian dikembalikan dalam urutan kemunculan aslinya pada dokumen untuk menjaga koherensi teks.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BAGIAN C: Format File ===== -->
+        <h2 class="guide-section-title">Format File yang Didukung</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <!-- Kartu PDF -->
+            <div class="guide-format-card">
+                <div class="guide-format-accent pdf"></div>
+                <div style="padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#f87171" stroke="none">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        </svg>
+                        <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary);">File PDF (.pdf)</h4>
+                    </div>
+                    <div class="guide-format-item check">PDF berisi teks yang dapat diseleksi</div>
+                    <div class="guide-format-item check">Dokumen multi-halaman</div>
+                    <div class="guide-format-item check">Laporan, jurnal, dan artikel</div>
+                    <div class="guide-format-item cross">PDF hasil scan (gambar) belum didukung</div>
+                    <div class="guide-format-item cross">PDF terenkripsi/berpassword</div>
+                </div>
+            </div>
+
+            <!-- Kartu DOCX -->
+            <div class="guide-format-card">
+                <div class="guide-format-accent docx"></div>
+                <div style="padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#60a5fa" stroke="none">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        </svg>
+                        <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary);">File Word (.docx)</h4>
+                    </div>
+                    <div class="guide-format-item check">Dokumen Microsoft Word (.docx)</div>
+                    <div class="guide-format-item check">Teks dari paragraf dan heading</div>
+                    <div class="guide-format-item check">Dokumen dengan formatting tebal/miring</div>
+                    <div class="guide-format-item cross">Format .doc lama belum didukung</div>
+                    <div class="guide-format-item cross">Teks dalam tabel tidak diekstrak</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BAGIAN D: Tips ===== -->
+        <h2 class="guide-section-title">Tips &amp; Catatan Penting</h2>
+        
+        <div class="guide-tips-grid">
+            <!-- Tip 1 -->
+            <div class="guide-tip-card">
+                <div class="guide-tip-header">
+                    <div class="guide-tip-icon indigo">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </div>
+                    <h4 class="guide-tip-title">Panjang Teks Ideal</h4>
+                </div>
+                <p class="guide-tip-text">
+                    TextRank bekerja paling optimal pada teks dengan minimal 5 kalimat. Teks yang terlalu pendek (&lt; 1 kalimat) tidak dapat diproses. Teks sangat panjang (&gt; 5000 kata) mungkin membutuhkan waktu lebih lama.
+                </p>
+            </div>
+
+            <!-- Tip 2 -->
+            <div class="guide-tip-card">
+                <div class="guide-tip-header">
+                    <div class="guide-tip-icon teal">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                    </div>
+                    <h4 class="guide-tip-title">Kualitas Teks Masukan</h4>
+                </div>
+                <p class="guide-tip-text">
+                    Pastikan teks tidak mengandung banyak karakter aneh, kode program, atau tabel. Teks naratif dan deskriptif dalam bahasa Indonesia baku menghasilkan ringkasan yang paling akurat.
+                </p>
+            </div>
+
+            <!-- Tip 3 -->
+            <div class="guide-tip-card">
+                <div class="guide-tip-header">
+                    <div class="guide-tip-icon amber">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <h4 class="guide-tip-title">Memilih Rasio yang Tepat</h4>
+                </div>
+                <p class="guide-tip-text">
+                    Untuk artikel berita: gunakan 20–30%. Untuk laporan panjang: 10–20%. Untuk teks akademik: 30–40%. Mode 'Jumlah Kalimat' lebih cocok jika kamu tahu persis berapa kalimat ringkasan yang dibutuhkan.
+                </p>
+            </div>
+
+            <!-- Tip 4 -->
+            <div class="guide-tip-card">
+                <div class="guide-tip-header">
+                    <div class="guide-tip-icon green">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <h4 class="guide-tip-title">Riwayat Bersifat Sementara</h4>
+                </div>
+                <p class="guide-tip-text">
+                    Riwayat ringkasan disimpan dalam sesi browser dan akan terhapus otomatis saat browser ditutup atau sesi berakhir. Unduh hasil ringkasan jika ingin menyimpannya secara permanen.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-left">
+            <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+        </div>
+        <div class="footer-right">
+            <a href="/guide" class="footer-link">Tentang</a>
+            <a href="/guide" class="footer-link">Dokumentasi</a>
+            <a href="/guide" class="footer-link">Kontak</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            if (menu && hamburger && !menu.contains(e.target) && !hamburger.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Ringkasan — SummariKu</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <div class="brand-logo">SK</div>
+                <span class="brand-text">SummariKu</span>
+                <span class="brand-badge">TextRank</span>
+            </a>
+
+            <ul class="navbar-menu">
+                <li><a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a></li>
+                <li><a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a></li>
+                <li><a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a></li>
+            </ul>
+
+            <a href="/" class="navbar-cta">Mulai Meringkas</a>
+
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Beranda</a>
+            <a href="/history" {% if request.path == '/history' %}class="active"{% endif %}>Riwayat</a>
+            <a href="/guide" {% if request.path == '/guide' %}class="active"{% endif %}>Panduan</a>
+            <a href="/">Mulai Meringkas</a>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero" style="padding-bottom: 20px;">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="container">
+            <h1 class="hero-title" style="margin-bottom: 4px;">
+                Riwayat <span class="highlight">Ringkasan</span>
+            </h1>
+            <p class="hero-desc" style="max-width: 500px;">
+                Daftar ringkasan yang telah dibuat selama sesi ini. 
+                Riwayat akan terhapus otomatis saat sesi berakhir.
+            </p>
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+                <a href="/" class="navbar-cta" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-size: 11px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    Kembali ke Beranda
+                </a>
+                {% if history %}
+                <form action="/history/clear" method="POST" onsubmit="return confirm('Hapus semua riwayat? Tindakan ini tidak dapat dibatalkan.')" style="display: inline;">
+                    <button type="submit" class="action-btn" style="font-size: 11px; padding: 6px 14px; border-radius: 7px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #f87171;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                        </svg>
+                        Hapus Semua
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTENT ==================== -->
+    <div style="max-width: 1000px; margin: 0 auto; padding: 16px;">
+        
+        {% if history %}
+        <!-- Stat Cards -->
+        <div class="stat-row" style="margin-bottom: 16px;">
+            <div class="stat-card s1">
+                <div class="stat-value">{{ history|length }}</div>
+                <div class="stat-label">Total Sesi</div>
+            </div>
+            <div class="stat-card s2">
+                {% set total_compression = namespace(val=0) %}
+                {% for item in history %}
+                    {% set total_compression.val = total_compression.val + item.compression %}
+                {% endfor %}
+                <div class="stat-value">{{ (total_compression.val / history|length)|round(1) }}%</div>
+                <div class="stat-label">Rata-rata Kompresi</div>
+            </div>
+            <div class="stat-card s3">
+                {% set total_words = namespace(val=0) %}
+                {% for item in history %}
+                    {% set total_words.val = total_words.val + item.summary_wc %}
+                {% endfor %}
+                <div class="stat-value high">{{ total_words.val }}</div>
+                <div class="stat-label">Total Kata Diringkas</div>
+            </div>
+        </div>
+
+        <!-- History List -->
+        {% for item in history %}
+        <div class="history-card">
+            <!-- Baris Atas -->
+            <div class="history-card-top">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {% if item.sumber == 'Teks Manual' %}
+                    <span class="history-badge badge-indigo">Teks Manual</span>
+                    {% elif item.sumber.startswith('PDF:') %}
+                    <span class="history-badge badge-teal">{{ item.sumber }}</span>
+                    {% elif item.sumber.startswith('DOCX:') %}
+                    <span class="history-badge badge-orange">{{ item.sumber }}</span>
+                    {% else %}
+                    <span class="history-badge badge-indigo">{{ item.sumber }}</span>
+                    {% endif %}
+                    <span class="history-timestamp">{{ item.timestamp }}</span>
+                </div>
+                <form action="/history/delete/{{ item.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="history-delete-btn" title="Hapus riwayat">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Preview Grid -->
+            <div class="history-preview-grid">
+                <div>
+                    <div class="history-preview-label">Teks Asli</div>
+                    <div class="history-preview-text original">{{ item.original_preview }}</div>
+                </div>
+                <div>
+                    <div class="history-preview-label summary-label">Ringkasan</div>
+                    <div class="history-preview-text">{{ item.summary_preview }}</div>
+                </div>
+            </div>
+
+            <!-- Baris Statistik -->
+            <div class="history-stats">
+                <div class="history-stat-item">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    {{ item.original_wc }} → {{ item.summary_wc }} kata
+                </div>
+                <div class="history-stat-item">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Kompresi: {{ item.compression }}%
+                </div>
+                <div class="history-stat-item">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                    {{ item.selected_count }} kalimat dipilih
+                </div>
+                <div class="history-stat-item">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                    Mode: {{ item.mode }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div style="text-align: center; padding: 60px 20px;">
+            <div style="width: 64px; height: 64px; background: var(--bg-elevated); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+            </div>
+            <h3 style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Belum ada riwayat</h3>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 16px;">Mulai meringkas teks untuk melihat riwayat di sini</p>
+            <a href="/" class="navbar-cta" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L3 14h6l-2 8 10-12h-6l2-8z"/>
+                </svg>
+                Mulai Meringkas
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-left">
+            <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+        </div>
+        <div class="footer-right">
+            <a href="/guide" class="footer-link">Tentang</a>
+            <a href="/guide" class="footer-link">Dokumentasi</a>
+            <a href="/guide" class="footer-link">Kontak</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.querySelector('.hamburger');
+            if (menu && hamburger && !menu.contains(e.target) && !hamburger.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

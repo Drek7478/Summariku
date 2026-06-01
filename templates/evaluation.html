@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluasi ROUGE - TextSum</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-file-alt me-2"></i>
+                <strong>TextSum</strong>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home me-1"></i> Beranda
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/evaluation">
+                            <i class="fas fa-chart-bar me-1"></i> Evaluasi
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">
+            <i class="fas fa-chart-bar text-primary me-2"></i>
+            Evaluasi Ringkasan (ROUGE Score)
+        </h2>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Ringkasan Referensi (Gold Summary)</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="referenceText" class="form-control" rows="10" 
+                            placeholder="Masukkan ringkasan referensi (gold summary) di sini..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Ringkasan Sistem (Candidate Summary)</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="candidateText" class="form-control" rows="10" 
+                            placeholder="Masukkan ringkasan hasil sistem di sini..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg" onclick="evaluateSummaries()">
+                <i class="fas fa-calculator me-2"></i>
+                Hitung ROUGE Score
+            </button>
+        </div>
+
+        <div id="evaluationResult" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Hasil Evaluasi</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Metrik</th>
+                                <th>Recall</th>
+                                <th>Precision</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluationTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <strong>TextSum</strong> - Sistem Peringkasan Teks Otomatis Bahasa Indonesia
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        async function evaluateSummaries() {
+            const reference = document.getElementById('referenceText').value.trim();
+            const candidate = document.getElementById('candidateText').value.trim();
+
+            if (!reference || !candidate) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Input Tidak Lengkap',
+                    text: 'Mohon isi kedua ringkasan terlebih dahulu'
+                });
+                return;
+            }
+
+            try {
+                const response = await fetch('/evaluate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reference, candidate })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message
+                    });
+                    return;
+                }
+
+                const data = result.data;
+                const tableBody = document.getElementById('evaluationTable');
+                tableBody.innerHTML = `
+                    <tr>
+                        <td><strong>ROUGE-1</strong></td>
+                        <td>${(data.rouge_1.recall * 100).toFixed(2)}%</td>
+                        <td>${(data.rouge_1.precision * 100).toFixed(2)}%</td>
+                        <td><strong>${(data.rouge_1.f1 * 100).toFixed(2)}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ROUGE-2</strong></td>
+                        <td>${(data.rouge_2.recall * 100).toFixed(2)}%</td>
+                        <td>${(data.rouge_2.precision * 100).toFixed(2)}%</td>
+                        <td><strong>${(data.rouge_2.f1 * 100).toFixed(2)}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ROUGE-L</strong></td>
+                        <td>${(data.rouge_l.recall * 100).toFixed(2)}%</td>
+                        <td>${(data.rouge_l.precision * 100).toFixed(2)}%</td>
+                        <td><strong>${(data.rouge_l.f1 * 100).toFixed(2)}%</strong></td>
+                    </tr>
+                `;
+
+                document.getElementById('evaluationResult').style.display = 'block';
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Gagal menghubungi server'
+                });
+            }
+        }
+    </script>
+</body>
+</html>
