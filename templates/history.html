@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Ringkasan — SummariKu</title>
+    <title>Riwayat Ringkasan — SumariKu</title>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -192,6 +192,8 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         
         .history-card-top-left {
@@ -204,14 +206,26 @@
         .history-badge {
             font-size: 10px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 5px;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
         
         .badge-indigo { background: var(--indigo-dim); color: var(--indigo-text); }
         .badge-teal { background: var(--teal-dim); color: var(--teal-text); }
         .badge-orange { background: rgba(251,146,60,0.12); color: #fb923c; }
+        
+        .history-filename {
+            font-size: 10px;
+            color: var(--text-muted);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
         
         .history-timestamp {
             font-size: 10px;
@@ -355,48 +369,48 @@
             padding: 8px;
         }
         
+        /* Source type legend */
+        .history-legend {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .history-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        .history-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .history-legend-dot.indigo { background: var(--indigo-text); }
+        .history-legend-dot.teal { background: var(--teal-text); }
+        .history-legend-dot.orange { background: #fb923c; }
+        
         /* Responsive */
         @media (max-width: 768px) {
-            .history-stat-row {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .history-preview-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .history-stats {
-                gap: 10px;
-            }
-            
-            .history-hero-actions {
-                flex-direction: column;
-            }
-            
-            .history-btn {
-                justify-content: center;
-            }
+            .history-stat-row { grid-template-columns: repeat(2, 1fr); }
+            .history-preview-grid { grid-template-columns: 1fr; }
+            .history-stats { gap: 10px; }
+            .history-hero-actions { flex-direction: column; }
+            .history-btn { justify-content: center; }
         }
         
         @media (max-width: 480px) {
-            .history-stat-row {
-                grid-template-columns: 1fr 1fr;
-            }
-            
-            .history-stat-card.s4 {
-                grid-column: span 2;
-            }
-            
-            .history-stats {
-                flex-direction: column;
-                gap: 4px;
-            }
-            
-            .history-card-top {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
-            }
+            .history-stat-row { grid-template-columns: 1fr 1fr; }
+            .history-stat-card.s4 { grid-column: span 2; }
+            .history-stats { flex-direction: column; gap: 4px; }
+            .history-card-top { flex-direction: column; align-items: flex-start; }
+            .history-filename { max-width: 150px; }
         }
     </style>
 </head>
@@ -406,8 +420,8 @@
         <div class="container">
             <a href="/" class="navbar-brand">
                 <div class="brand-logo">SK</div>
-                <span class="brand-text">SummariKu</span>
-                <span class="brand-badge">TextRank</span>
+                <span class="brand-text">SumariKu</span>
+                <span class="brand-badge">TextRank v1.0</span>
             </a>
 
             <ul class="navbar-menu">
@@ -519,25 +533,48 @@
             </div>
         </div>
 
+        <!-- ===== LEGEND ===== -->
+        <div class="history-legend">
+            <span class="history-legend-item">
+                <span class="history-legend-dot indigo"></span> Teks Manual
+            </span>
+            <span class="history-legend-item">
+                <span class="history-legend-dot teal"></span> Upload PDF
+            </span>
+            <span class="history-legend-item">
+                <span class="history-legend-dot orange"></span> Upload DOCX
+            </span>
+        </div>
+
         <!-- ===== HISTORY LIST ===== -->
         {% for item in history %}
         <div class="history-card">
-            <!-- Baris Atas: Badge + Timestamp + Delete -->
+            <!-- Baris Atas: Badge + Nama File + Timestamp + Delete -->
             <div class="history-card-top">
                 <div class="history-card-top-left">
                     <!-- Badge Sumber -->
-                    {% if item.sumber == 'Teks Manual' %}
+                    {% if item.source_type == 'manual' %}
                     <span class="history-badge badge-indigo">
                         <i class="fas fa-keyboard"></i> Teks Manual
                     </span>
-                    {% elif item.sumber.startswith('PDF:') %}
+                    {% elif item.source_type == 'pdf' %}
                     <span class="history-badge badge-teal">
-                        <i class="fas fa-file-pdf"></i> {{ item.sumber }}
+                        <i class="fas fa-file-pdf"></i> Upload PDF
                     </span>
-                    {% elif item.sumber.startswith('DOCX:') %}
+                    {% if item.file_name %}
+                    <span class="history-filename" title="{{ item.file_name }}">
+                        <i class="fas fa-file"></i> {{ item.file_name }}
+                    </span>
+                    {% endif %}
+                    {% elif item.source_type == 'docx' %}
                     <span class="history-badge badge-orange">
-                        <i class="fas fa-file-word"></i> {{ item.sumber }}
+                        <i class="fas fa-file-word"></i> Upload DOCX
                     </span>
+                    {% if item.file_name %}
+                    <span class="history-filename" title="{{ item.file_name }}">
+                        <i class="fas fa-file"></i> {{ item.file_name }}
+                    </span>
+                    {% endif %}
                     {% else %}
                     <span class="history-badge badge-indigo">
                         <i class="fas fa-file-alt"></i> {{ item.sumber }}
@@ -551,14 +588,15 @@
                 </div>
                 
                 <!-- Tombol Hapus -->
-                <form action="/history/delete/{{ item.id }}" method="POST" style="display: inline;" onsubmit="return confirmDelete('ringkasan dari {{ item.timestamp }}')">
+                <form action="/history/delete/{{ item.id }}" method="POST" style="display: inline;" 
+                      onsubmit="return confirmDelete('ringkasan dari {{ item.timestamp }}')">
                     <button type="submit" class="history-delete-btn" title="Hapus riwayat ini">
                         <i class="fas fa-trash-alt"></i>
                     </button>
                 </form>
             </div>
 
-            <!-- Preview Teks Asli & Ringkasan -->
+            <!-- Preview Grid: Teks Asli & Ringkasan -->
             <div class="history-preview-grid">
                 <!-- Teks Asli -->
                 <div>
@@ -583,7 +621,7 @@
 
             <!-- Baris Statistik -->
             <div class="history-stats">
-                <!-- Kata -->
+                <!-- Jumlah Kata -->
                 <div class="history-stat-item">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
@@ -610,7 +648,7 @@
                     <span class="highlight-value">{{ item.selected_count }}</span> kalimat dipilih
                 </div>
                 
-                <!-- Mode -->
+                <!-- Mode Ringkasan -->
                 <div class="history-stat-item">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"/>
@@ -664,7 +702,7 @@
     <!-- ==================== FOOTER ==================== -->
     <footer class="footer">
         <div class="footer-left">
-            © 2025 <strong>SummariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
+            © 2025 <strong>SumariKu</strong> — Sistem Automatic Text Summarization Bahasa Indonesia
         </div>
         <div class="footer-right">
             <a href="/guide" class="footer-link">Tentang</a>
@@ -681,14 +719,16 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         /**
-         * Konfirmasi hapus satu item
+         * Konfirmasi hapus satu item riwayat
+         * @param {string} itemInfo - Informasi item yang akan dihapus
+         * @returns {boolean} True jika user mengkonfirmasi
          */
         function confirmDelete(itemInfo) {
             return confirm('Apakah Anda yakin ingin menghapus riwayat ' + itemInfo + '?\n\nTindakan ini tidak dapat dibatalkan.');
         }
 
         /**
-         * Konfirmasi hapus semua dengan SweetAlert2
+         * Konfirmasi hapus semua riwayat dengan SweetAlert2
          */
         function confirmClearAll() {
             const totalItems = {{ history|length if history else 0 }};
@@ -741,6 +781,10 @@
                 });
             });
         });
+
+        // Log halaman
+        console.log('📋 Halaman Riwayat Ringkasan - SumariKu');
+        console.log('   Total item: {{ history|length if history else 0 }}');
     </script>
 </body>
 </html>

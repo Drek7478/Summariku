@@ -1,4 +1,3 @@
-cat > .gitignore << 'EOF'
 # Python
 __pycache__/
 *.py[cod]
@@ -15,8 +14,11 @@ env/
 ENV/
 .venv/
 
-# Upload folder (file user)
+# Upload folder
 uploads/
+
+# Server-side session files
+flask_sessions/
 
 # IDE
 .vscode/
@@ -35,4 +37,3 @@ Desktop.ini
 
 # Logs
 *.log
-EOF
